@@ -1,0 +1,8 @@
+[Unit]
+Description=Servicio de respaldo automatico del proyecto
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+ExecStart=/usr/local/sbin/respaldo-proyecto.sh

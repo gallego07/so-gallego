@@ -1,0 +1,10 @@
+[Unit]
+Description=Temporizador diario de respaldo del proyecto
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+Unit=respaldo-proyecto.service
+
+[Install]
+WantedBy=timers.target
