@@ -19,13 +19,25 @@ id beto >/dev/null 2>&1 || adduser --disabled-password --gecos "" beto
 usermod -aG desarrollo ana
 usermod -aG operaciones beto
 
-# 3. Carpeta del equipo: SGID (2) + ACL
+
+# 3. Carpetas del equipo: SGID + ACL
 apt-get install -y acl rsync
+
+# Carpeta principal del proyecto
+mkdir -p /srv/proyecto
+chown root:desarrollo /srv/proyecto
+chmod 2770 /srv/proyecto
+setfacl -m u:ana:rwx,g:operaciones:--x /srv/proyecto
+
+# Carpeta de código
 mkdir -p /srv/proyecto/codigo
-chgrp desarrollo /srv/proyecto/codigo
+chown root:desarrollo /srv/proyecto/codigo
 chmod 2770 /srv/proyecto/codigo
-setfacl -m g:operaciones:rx /srv/proyecto/codigo
-setfacl -d -m g:operaciones:rx,g:desarrollo:rwx /srv/proyecto/codigo
+setfacl -m g:operaciones:r-x /srv/proyecto/codigo
+
+# ACL predeterminadas para archivos y subcarpetas nuevos
+setfacl -d -m g:desarrollo:rwx,g:operaciones:r-x /srv/proyecto/codigo
+
 
 # 4. sudo mínimo de beto: solo reiniciar ssh, sin contraseña (no tiene)
 tmp=$(mktemp)
