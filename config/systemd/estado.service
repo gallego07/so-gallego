@@ -13,6 +13,7 @@ RestartSec=5
 
 MemoryMax=128M
 TasksMax=20
+LimitCORE=0
 
 NoNewPrivileges=true
 ProtectSystem=strict
