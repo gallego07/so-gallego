@@ -193,23 +193,57 @@ Se verificó la existencia de los usuarios y grupos configurados, así como su p
 
 También se comprobaron los permisos SGID, las listas de control de acceso (ACL), las ACL predeterminadas y los privilegios administrativos limitados del usuario `beto`.
 
-La configuración efectiva de SSH confirmó la desactivación de la autenticación mediante contraseña, la autenticación interactiva y el acceso directo de root.
+La configuración efectiva de SSH confirmó los siguientes parámetros:
+
+| Parámetro | Valor verificado |
+|---|---|
+| `permitrootlogin` | `no` |
+| `passwordauthentication` | `no` |
+| `kbdinteractiveauthentication` | `no` |
+
+Estos resultados confirman que el acceso directo de root y los métodos de autenticación por contraseña e interactiva están deshabilitados.
 
 ### 6.2. Servicios y automatización
 
 Se implementaron servicios y temporizadores de systemd para administrar el servicio de estado y automatizar los respaldos del proyecto.
 
-Se realizaron validaciones de funcionamiento y una prueba de restauración para comprobar la utilidad de las copias de seguridad.
+Se verificó que:
+
+- El servicio `estado.service` se encontraba activo.
+- El temporizador `respaldo-proyecto.timer` estaba habilitado y activo.
+- El servicio de respaldo finalizó correctamente, con resultado `success` y código de salida `0`.
+- Se generaron archivos de respaldo en el volumen destinado a esta función.
+
+También se realizó una prueba de restauración de una copia de seguridad, recuperando los archivos del proyecto en una ubicación temporal y comprobando su contenido.
 
 ### 6.3. Contenerización
 
 Se implementó un servidor HTTP en Python dentro de un contenedor Docker, con restricciones de recursos y privilegios.
 
-El servicio fue configurado para escuchar en el puerto 8081 dentro del contenedor y publicar el acceso únicamente mediante la interfaz local del servidor.
+Se comprobó que el contenedor `estadoc` permanecía en ejecución y que el servicio respondía correctamente a las solicitudes HTTP.
+
+La prueba realizada mediante `curl` devolvió:
+
+```text
+HTTP/1.0 200 OK
+
+El servicio estado en Docker esta funcionando correctamente
+```
+
+El puerto 8081 se encuentra publicado únicamente mediante la interfaz local del servidor (`127.0.0.1`).
 
 ### 6.4. Protección SSH con Fail2ban
 
-Se comprobó el funcionamiento de la configuración de Fail2ban y la activación de la cárcel `sshd`, sin necesidad de generar intentos de acceso maliciosos para realizar la prueba.
+Se comprobó el funcionamiento de la configuración de Fail2ban y la activación de la cárcel `sshd`.
+
+La consulta de estado permitió verificar que la protección se encontraba activa, con los siguientes resultados durante la comprobación:
+
+- Intentos fallidos actuales: 0.
+- Intentos fallidos acumulados: 0.
+- Direcciones IP bloqueadas actualmente: 0.
+- Direcciones IP bloqueadas acumuladas: 0.
+
+Estos resultados corresponden al estado observado durante la verificación y no representan una prueba de bloqueo mediante intentos de acceso deliberadamente fallidos.
 
 ### 6.5. Comparación de auditorías Lynis
 
@@ -225,6 +259,22 @@ Los resultados de las auditorías permitieron identificar cambios en el nivel de
 Los resultados muestran una mejora de dos puntos en el índice de fortalecimiento y una reducción de las advertencias detectadas.
 
 La auditoría final también permitió identificar recomendaciones que todavía requieren atención, por lo que el resultado no representa la eliminación total de los riesgos de seguridad.
+
+### 6.6. Verificación posterior al reinicio del servidor
+
+Después de reiniciar la máquina virtual, se realizaron comprobaciones adicionales para verificar la continuidad de los servicios y configuraciones implementadas.
+
+Se confirmó que:
+
+- El sistema Ubuntu inició correctamente.
+- El volumen lógico de respaldos continuó montado en `/srv/respaldos`.
+- El servicio `estado.service` permaneció activo.
+- El contenedor Docker `estadoc` volvió a estar en ejecución.
+- El servidor HTTP respondió correctamente con el código `200 OK`.
+- Fail2ban permaneció activo y la cárcel `sshd` continuó disponible.
+- La configuración efectiva de SSH mantuvo deshabilitados el acceso directo de root y la autenticación por contraseña e interactiva.
+
+Estas comprobaciones permitieron verificar la continuidad de los componentes principales del servidor después del reinicio.
 
 ## 7. Limitaciones y tareas pendientes
 
@@ -300,6 +350,6 @@ El desarrollo de este proyecto permitió integrar conocimientos de administraci�
 
 Se trabajó con herramientas y tecnologías como Bash, SSH, Docker, systemd, LVM, ACL, Fail2ban y Lynis, abordando tareas de administración, automatización, almacenamiento y fortalecimiento de la seguridad.
 
-Las pruebas realizadas permitieron verificar las configuraciones implementadas e identificar aspectos que requieren mantenimiento y seguimiento.
+Las pruebas realizadas permitieron verificar las configuraciones implementadas, comprobar el funcionamiento de los servicios y la restauración de respaldos, e identificar aspectos que requieren mantenimiento y seguimiento.
 
 Como resultado, se obtuvo un entorno de servidor con diferentes servicios y mecanismos de protección, acompañado de documentación técnica que registra su implementación, funcionamiento y evaluación.
